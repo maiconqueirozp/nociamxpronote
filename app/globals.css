@@ -1,0 +1,239 @@
+/* app/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+/* ── CSS Variables (defaults = dark theme) ── */
+:root {
+  --nx-bg: #07101d;
+  --nx-panel: #0e1628;
+  --nx-panel2: #111d34;
+  --nx-text: #e8f1ff;
+  --nx-muted: #7f92b8;
+  --nx-line: #182746;
+  --nx-glow: #2ed8ff;
+  --nx-glow-rgb: 46,216,255;
+  --nx-accent: #1e3a5f;
+  --nx-selection: #1e3a5f;
+  --nx-c1: #4fc3ff;
+  --nx-c2: #8ef0b8;
+  --nx-c3: #ffd37a;
+  --nx-c4: #d6a0ff;
+  --nx-c5: #ff8fa8;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+body {
+  margin: 0;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#__next, main {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Selection ── */
+::selection {
+  background: var(--nx-selection);
+  color: var(--nx-text);
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--nx-accent); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--nx-glow); }
+
+/* ── Utility classes ── */
+.font-mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+
+/* ── Glow animations ── */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 4px rgba(var(--nx-glow-rgb), 0.4); }
+  50% { box-shadow: 0 0 16px rgba(var(--nx-glow-rgb), 0.8), 0 0 32px rgba(var(--nx-glow-rgb), 0.3); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scan-line {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+@keyframes boot-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.animate-pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
+.animate-slide-down { animation: slide-down 0.18s ease-out; }
+.animate-fade-in { animation: fade-in 0.25s ease-out; }
+.animate-scan { animation: scan-line 3s linear infinite; }
+.animate-boot-glow { animation: boot-glow 1.2s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 8s linear infinite; }
+
+/* ── Editor styles ── */
+.nx-editor-area {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  caret-color: var(--nx-glow);
+  padding: 14px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nx-accent) transparent;
+  /* Mobile: prevent zoom on iOS */
+  font-size: max(16px, 13px);
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .nx-editor-area {
+    font-size: 13px;
+  }
+}
+
+.nx-editor-area:focus {
+  caret-color: var(--nx-glow);
+}
+
+/* ── iOS safe area ── */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ── Tab bar ── */
+.nx-tabs-scroll {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nx-tabs-scroll::-webkit-scrollbar { display: none; }
+
+/* ── Dropdown ── */
+.nx-dropdown {
+  animation: slide-down 0.18s ease-out;
+}
+
+/* ── Line numbers sync ── */
+.nx-line-nums {
+  user-select: none;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ── Mobile keyboard fix ── */
+@supports (height: 100dvh) {
+  .nx-app-shell { height: 100dvh; }
+}
+
+/* ── Loading screen ── */
+.nx-boot-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--nx-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Rich editor — contenteditable (v4 — stable)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Each <p> = one paragraph/line */
+#nx-rich-editor p {
+  margin: 0;
+  padding: 0;
+  min-height: 1.65em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Inline colour spans stay inline */
+#nx-rich-editor span {
+  display: inline;
+}
+
+/* Placeholder when editor is completely empty */
+#nx-rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--nx-muted);
+  opacity: 0.35;
+  pointer-events: none;
+  white-space: pre-wrap;
+  display: block;
+}
+
+/* Selection highlight */
+#nx-rich-editor ::selection {
+  background: var(--nx-selection, rgba(46,216,255,0.22));
+  color: inherit;
+}
+
+/* Scrollbar */
+#nx-rich-editor::-webkit-scrollbar        { width: 5px; }
+#nx-rich-editor::-webkit-scrollbar-track  { background: transparent; }
+#nx-rich-editor::-webkit-scrollbar-thumb  { background: var(--nx-accent); border-radius: 3px; }
+
+/* Print — preserve inline colours */
+@media print {
+  #nx-rich-editor span[style*="color"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  header, .nx-tabs-scroll, .nx-line-nums { display: none !important; }
+  #nx-rich-editor { height: auto !important; overflow: visible !important; }
+}
+
+/* Color picker entrance animation */
+@keyframes nx-panel-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+/* Mobile: prevent iOS zoom on focus */
+@media (max-width: 640px) {
+  #nx-rich-editor { font-size: max(16px, 13px) !important; }
+}
